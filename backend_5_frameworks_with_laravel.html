@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend Comparison — Go vs JS/TS vs Ruby vs Python vs PHP</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg2: #f5f5f0;
+  --text: #1a1a1a;
+  --text2: #6b6b6b;
+  --text3: #999;
+  --grid: rgba(0,0,0,0.05);
+  --tick: rgba(0,0,0,0.45);
+  --go: #1D9E75;
+  --js: #378ADD;
+  --rb: #E24B4A;
+  --py: #D85A30;
+  --php: #7F77DD;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a;
+    --bg2: #252525;
+    --text: #e8e8e8;
+    --text2: #999;
+    --text3: #666;
+    --grid: rgba(255,255,255,0.07);
+    --tick: rgba(255,255,255,0.55);
+  }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 2rem 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 0.25rem; }
+.subtitle { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+.card {
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+.card-label { font-size: 11px; color: var(--text2); }
+.card-value { font-size: 20px; font-weight: 500; margin: 2px 0; }
+.card-sub { font-size: 11px; color: var(--text3); }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.legend span { display: flex; align-items: center; gap: 4px; }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.section-title { font-size: 14px; font-weight: 500; margin: 2rem 0 8px; }
+.chart-wrap { position: relative; width: 100%; }
+.note { font-size: 11px; color: var(--text3); margin-top: 4px; }
+@media (max-width: 600px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<h1>Backend: Go vs JS/TS vs Ruby vs Python vs PHP</h1>
+<p class="subtitle">Порівняння серверних мов та фреймворків — performance, розмір, DX, екосистема</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Go / Fiber</div>
+    <div class="card-value">338K</div>
+    <div class="card-sub">rps · 10–25 MB</div>
+  </div>
+  <div class="card">
+    <div class="card-label">JS / Express</div>
+    <div class="card-value">78K</div>
+    <div class="card-sub">rps · 100–300 MB</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Ruby / Rails</div>
+    <div class="card-value">43K</div>
+    <div class="card-sub">rps · 150–400 MB</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Python / Django</div>
+    <div class="card-value">33K</div>
+    <div class="card-sub">rps · 150–400 MB</div>
+  </div>
+  <div class="card">
+    <div class="card-label">PHP / Laravel</div>
+    <div class="card-value">17K</div>
+    <div class="card-sub">rps · 50–120 MB</div>
+  </div>
+</div>
+
+<div class="legend">
+  <span><span class="dot" style="background:var(--go)"></span>Go</span>
+  <span><span class="dot" style="background:var(--js)"></span>JS/TS</span>
+  <span><span class="dot" style="background:var(--rb)"></span>Ruby</span>
+  <span><span class="dot" style="background:var(--py)"></span>Python</span>
+  <span><span class="dot" style="background:var(--php)"></span>PHP</span>
+</div>
+
+<p class="section-title">Throughput — Fortunes (PostgreSQL + ORM)</p>
+<div class="chart-wrap" style="height:340px"><canvas id="c1"></canvas></div>
+<p class="note">TechEmpower Round 23, лютий 2025 · запитів/сек</p>
+
+<p class="section-title">Deployed артефакт (мінімальний HTTP сервер)</p>
+<div class="chart-wrap" style="height:260px"><canvas id="c2"></canvas></div>
+
+<p class="section-title">Cold start</p>
+<div class="chart-wrap" style="height:260px"><canvas id="c3"></canvas></div>
+
+<p class="section-title">Developer velocity — тижні до MVP</p>
+<div class="chart-wrap" style="height:260px"><canvas id="c4"></canvas></div>
+<p class="note">CRUD + auth + admin · команда з 2 розробників · менше = краще</p>
+
+<p class="section-title">Екосистема — пакети (тисяч)</p>
+<div class="chart-wrap" style="height:260px"><canvas id="c5"></canvas></div>
+<p class="note">npm · PyPI · RubyGems · Packagist · Go modules (приблизно)</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const go='#1D9E75', js='#378ADD', rb='#E24B4A', py='#D85A30', php='#7F77DD';
+const s = getComputedStyle(document.documentElement);
+const grid = s.getPropertyValue('--grid').trim() || 'rgba(0,0,0,0.05)';
+const txt = s.getPropertyValue('--tick').trim() || 'rgba(0,0,0,0.45)';
+
+function mk(id, labels, data, colors, fmt, xCb, extra) {
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: colors,
+        borderRadius: 4,
+        barPercentage: 0.7
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => fmt(c.raw) } }
+      },
+      scales: {
+        x: { grid: { color: grid }, ticks: { color: txt, callback: xCb }, ...(extra || {}) },
+        y: { grid: { display: false }, ticks: { color: txt, font: { size: 12 } } }
+      }
+    }
+  });
+}
+
+mk('c1',
+  ['Go Fiber','Go Gin','JS Fastify','JS Express','Ruby Rails','Python FastAPI','Python Django','PHP Laravel'],
+  [338096,280000,95000,78136,42546,45000,32651,16800],
+  [go,go,js,js,rb,py,py,php],
+  v => Math.round(v).toLocaleString() + ' rps',
+  v => (v/1000) + 'K'
+);
+
+mk('c2',
+  ['Go (static binary)','JS/TS (node_modules)','Ruby (gems+runtime)','Python (venv+deps)','PHP (vendor+runtime)'],
+  [8,80,100,120,60],
+  [go,js,rb,py,php],
+  v => v + ' MB',
+  v => v + ' MB'
+);
+
+mk('c3',
+  ['Go','Node.js','Ruby (Puma)','Python (Uvicorn)','PHP (FPM)','PHP (Octane)'],
+  [5,300,600,800,50,30],
+  [go,js,rb,py,php,php],
+  v => v + ' ms',
+  v => v + ' ms'
+);
+
+mk('c4',
+  ['Django (admin з коробки)','Laravel (Breeze/Nova)','Rails (scaffolding)','Express/Fastify + libs','Go (все вручну)'],
+  [2,2.5,2.5,4,6],
+  [py,php,rb,js,go],
+  v => v + ' тижнів',
+  v => v + ' тиж.',
+  { max: 8 }
+);
+
+mk('c5',
+  ['npm (JS)','PyPI (Python)','Packagist (PHP)','RubyGems (Ruby)','Go modules'],
+  [3500,600,400,180,100],
+  [js,py,php,rb,go],
+  v => Math.round(v) + 'K пакетів',
+  v => v + 'K'
+);
+</script>
+</body>
+</html>
